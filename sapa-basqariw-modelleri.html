@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="kaa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sapa Basqarıw Modelleri</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap');
+
+:root{
+  --bg:#0a1626;
+  --bg-deep:#06101c;
+  --panel:#0e2235;
+  --grid:rgba(94,234,212,0.055);
+  --grid-strong:rgba(94,234,212,0.12);
+  --ink:#e7eef5;
+  --ink-dim:#7e93ab;
+  --ink-faint:#4c6079;
+  --amber:#ffb627;
+  --cyan:#5eead4;
+  --line:#27465f;
+  --mono:'JetBrains Mono', ui-monospace, 'Cascadia Code', 'SF Mono', monospace;
+  --disp:'Space Grotesk', 'Segoe UI', sans-serif;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+html{scroll-behavior:smooth;}
+
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--mono);
+  font-size:15px;
+  line-height:1.6;
+  background-image:
+    repeating-linear-gradient(0deg, var(--grid) 0px, var(--grid) 1px, transparent 1px, transparent 64px),
+    repeating-linear-gradient(90deg, var(--grid) 0px, var(--grid) 1px, transparent 1px, transparent 64px);
+  position:relative;
+}
+
+/* corner crosshairs / sheet stamp, fixed */
+.frame{
+  position:fixed;
+  inset:14px;
+  border:1px solid var(--line);
+  pointer-events:none;
+  z-index:50;
+}
+.frame::before, .frame::after,
+.frame .c2, .frame .c3{
+  position:absolute;
+  width:18px;height:18px;
+  border:1px solid var(--cyan);
+  opacity:.5;
+}
+.frame::before{top:-1px;left:-1px;border-right:none;border-bottom:none;}
+.frame::after{top:-1px;right:-1px;border-left:none;border-bottom:none;}
+.frame .c2{bottom:-1px;left:-1px;border-right:none;border-top:none;}
+.frame .c3{bottom:-1px;right:-1px;border-left:none;border-top:none;}
+
+.sheet-info{
+  position:fixed;
+  bottom:24px; right:34px;
+  font-size:11px;
+  letter-spacing:.12em;
+  color:var(--ink-faint);
+  z-index:51;
+  text-align:right;
+  pointer-events:none;
+}
+.sheet-info span{color:var(--amber);}
+
+/* progress index */
+.progress-rail{
+  position:fixed;
+  left:34px; top:50%;
+  transform:translateY(-50%);
+  z-index:51;
+  display:flex; flex-direction:column; gap:22px;
+}
+.progress-rail .node{
+  display:flex; align-items:center; gap:10px;
+  font-size:11px; color:var(--ink-faint);
+  letter-spacing:.1em;
+  cursor:pointer;
+  text-decoration:none;
+}
+.progress-rail .dot{
+  width:9px; height:9px;
+  border:1px solid var(--line);
+  transform:rotate(45deg);
+  transition:.35s;
+  flex-shrink:0;
+}
+.progress-rail .node.active .dot{
+  background:var(--amber);
+  border-color:var(--amber);
+  box-shadow:0 0 12px rgba(255,182,39,.5);
+}
+.progress-rail .node.active{color:var(--amber);}
+.progress-rail .label{
+  opacity:0; transform:translateX(-6px);
+  transition:.35s;
+  white-space:nowrap;
+}
+.progress-rail .node:hover .label,
+.progress-rail .node.active .label{opacity:1; transform:translateX(0);}
+
+@media (max-width:900px){
+  .progress-rail{display:none;}
+}
+
+/* layout */
+section{
+  position:relative;
+  padding:120px 12vw;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  border-bottom:1px solid var(--line);
+}
+@media (max-width:900px){
+  section{padding:90px 7vw;}
+}
+
+.eyebrow{
+  font-size:12px;
+  letter-spacing:.32em;
+  color:var(--cyan);
+  text-transform:uppercase;
+  display:flex; align-items:center; gap:14px;
+  margin-bottom:22px;
+}
+.eyebrow::before{
+  content:'';
+  display:block; width:34px; height:1px;
+  background:var(--cyan);
+}
+
+h1, h2{
+  font-family:var(--disp);
+  font-weight:700;
+  letter-spacing:-0.01em;
+  color:var(--ink);
+}
+
+h2{
+  font-size:clamp(34px,5vw,64px);
+  line-height:1.05;
+  margin-bottom:24px;
+}
+
+.lede{
+  max-width:620px;
+  color:var(--ink-dim);
+  font-size:16px;
+  margin-bottom:46px;
+}
+
+/* HERO */
+.hero{
+  border-bottom:1px solid var(--line);
+}
+.hero .eyebrow{margin-bottom:34px;}
+.hero h1{
+  font-size:clamp(46px,9.5vw,118px);
+  line-height:.98;
+}
+.hero h1 .accent{color:var(--amber);}
+.hero .sub{
+  margin-top:30px;
+  max-width:640px;
+  color:var(--ink-dim);
+  font-size:17px;
+}
+.hero .meta-row{
+  margin-top:70px;
+  display:flex; gap:60px; flex-wrap:wrap;
+  font-size:12px;
+  letter-spacing:.08em;
+  color:var(--ink-faint);
+}
+.hero .meta-row strong{
+  display:block;
+  color:var(--ink);
+  font-family:var(--disp);
+  font-size:22px;
+  font-weight:600;
+  margin-top:6px;
+  letter-spacing:0;
+}
+.hero .scroll-cue{
+  position:absolute;
+  bottom:40px; left:12vw;
+  font-size:11px;
+  letter-spacing:.2em;
+  color:var(--ink-faint);
+  display:flex; align-items:center; gap:10px;
+}
+.hero .scroll-cue .ln{
+  width:1px; height:40px;
+  background:linear-gradient(to bottom, var(--cyan), transparent);
+  animation:scrollline 2s ease-in-out infinite;
+}
+@keyframes scrollline{
+  0%,100%{opacity:.25;}
+  50%{opacity:1;}
+}
+
+/* generic two col */
+.grid-2{
+  display:grid;
+  grid-template-columns:1.05fr 1fr;
+  gap:64px;
+  align-items:center;
+}
+@media (max-width:980px){
+  .grid-2{grid-template-columns:1fr; gap:48px;}
+}
+
+.diagram-box{
+  border:1px solid var(--line);
+  background:var(--panel);
+  padding:24px;
+  position:relative;
+}
+.diagram-box .tag{
+  position:absolute;
+  top:-1px; left:-1px;
+  background:var(--bg);
+  border:1px solid var(--line);
+  border-top:none; border-left:none;
+  font-size:10px;
+  letter-spacing:.2em;
+  color:var(--cyan);
+  padding:6px 12px;
+}
+.diagram-box svg{display:block; width:100%; height:auto;}
+
+/* stage list */
+.stages{
+  display:flex; flex-direction:column; gap:0;
+  border-top:1px solid var(--line);
+  margin-top:6px;
+}
+.stage{
+  display:grid;
+  grid-template-columns:64px 1fr;
+  gap:20px;
+  padding:20px 0;
+  border-bottom:1px solid var(--line);
+  align-items:start;
+}
+.stage .tag{
+  font-family:var(--disp);
+  font-weight:700;
+  font-size:26px;
+  color:var(--amber);
+}
+.stage h3{
+  font-family:var(--disp);
+  font-size:17px;
+  font-weight:600;
+  margin-bottom:6px;
+  color:var(--ink);
+}
+.stage p{
+  color:var(--ink-dim);
+  font-size:13.5px;
+  max-width:480px;
+}
+
+/* TQM section layout - reverse */
+.reverse .grid-2{grid-template-columns:1fr 1.05fr;}
+@media (max-width:980px){
+  .reverse .grid-2{grid-template-columns:1fr;}
+  .reverse .grid-2 > .diagram-box{order:-1;}
+}
+
+/* DMAIC chevrons styling handled in svg */
+
+/* dimension label style shared */
+.dimline{stroke:var(--line); stroke-width:1; stroke-dasharray:3 3;}
+.svglabel{fill:var(--ink-dim); font-family:var(--mono); font-size:11px; letter-spacing:.05em;}
+.svglabel-strong{fill:var(--ink); font-family:var(--disp); font-weight:700;}
+.svgaccent{fill:var(--amber);}
+.svgcyan{stroke:var(--cyan); fill:none;}
+
+/* comparison / footer */
+.compare{
+  border-bottom:none;
+}
+.compare-table{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:10px;
+  font-size:13px;
+}
+.compare-table th, .compare-table td{
+  border:1px solid var(--line);
+  padding:16px 18px;
+  text-align:left;
+  vertical-align:top;
+}
+.compare-table th{
+  color:var(--cyan);
+  letter-spacing:.15em;
+  font-size:11px;
+  text-transform:uppercase;
+  background:var(--panel);
+}
+.compare-table td.model{
+  font-family:var(--disp);
+  font-weight:700;
+  color:var(--ink);
+  white-space:nowrap;
+}
+.compare-table td{color:var(--ink-dim);}
+.compare-table tr:hover td{color:var(--ink); background:rgba(94,234,212,.03);}
+
+@media (max-width:760px){
+  .compare-table{font-size:11.5px;}
+  .compare-table th, .compare-table td{padding:10px 8px;}
+}
+
+.foot-meta{
+  margin-top:50px;
+  display:flex; justify-content:space-between; flex-wrap:wrap; gap:20px;
+  font-size:11px; letter-spacing:.15em; color:var(--ink-faint);
+  border-top:1px solid var(--line);
+  padding-top:24px;
+}
+.foot-meta .amber{color:var(--amber);}
+
+/* reveal animation */
+.reveal{
+  opacity:0; transform:translateY(24px);
+  transition:opacity .8s ease, transform .8s ease;
+}
+.reveal.in{opacity:1; transform:translateY(0);}
+
+@media (prefers-reduced-motion: reduce){
+  .reveal{opacity:1; transform:none; transition:none;}
+  .hero .scroll-cue .ln{animation:none;}
+}
+</style>
+</head>
+<body>
+
+<div class="frame"><div class="c2"></div><div class="c3"></div></div>
+<div class="sheet-info">
+  SAPA-BASQARIW / RV.04<br>
+  MASSHTAB <span>1:1</span> — KAA
+</div>
+
+<nav class="progress-rail" id="rail">
+  <a href="#sec-hero" class="node active" data-label="00 — Kirisiw"><span class="dot"></span><span class="label">Kirisiw</span></a>
+  <a href="#sec-pdca" class="node" data-label="01 — PDCA"><span class="dot"></span><span class="label">PDCA aylanısı</span></a>
+  <a href="#sec-tqm" class="node" data-label="02 — TQM"><span class="dot"></span><span class="label">TQM qurılımı</span></a>
+  <a href="#sec-iso" class="node" data-label="03 — ISO 9001"><span class="dot"></span><span class="label">ISO 9001</span></a>
+  <a href="#sec-dmaic" class="node" data-label="04 — DMAIC"><span class="dot"></span><span class="label">Six Sigma</span></a>
+  <a href="#sec-compare" class="node" data-label="05 — Salıstırıw"><span class="dot"></span><span class="label">Salıstırıw</span></a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="sec-hero">
+  <div class="eyebrow">Texnikalıq sxema — 01/05 — sapa menedjmenti</div>
+  <h1>SAPA<br>BASQARIW<br><span class="accent">MODELLERI</span></h1>
+  <p class="sub">
+    Shólkemniń ónim hám xızmetlerin process retinde qaray alıw — PDCA aylanısınan
+    baslap, TQM filosofiyası, ISO 9001 standartı hám Six Sigma DMAIC metodologiyasına
+    shekem. Hár bir model — sxema, basqısh hám ólshem arqalı tikkarlanǵan.
+  </p>
+  <div class="meta-row">
+    <div>MODELLER SANI <strong>04</strong></div>
+    <div>DIAGRAMMA TÚRI <strong>SXEMATIK</strong></div>
+    <div>QOLLANÍW TÁRTIBI <strong>TSIKLLIK</strong></div>
+    <div>TIL <strong>QARAQALPAQ</strong></div>
+  </div>
+  <div class="scroll-cue"><span class="ln"></span>TÓMENGE QARAŃ — 4 BÓLIM</div>
+</section>
+
+<!-- PDCA -->
+<section id="sec-pdca">
+  <div class="eyebrow">Model 01 — aylanbalı sistema</div>
+  <div class="grid-2">
+    <div class="reveal">
+      <h2>PDCA — Deming Aylanısı</h2>
+      <p class="lede">
+        Edwards Deming usınısqan bul model — sapanı basqarıwdıń eń tiykarǵı,
+        úzliksiz hám aylanbalı sxemaları. Tórt basqısh bir-birinen kelip shıǵıp,
+        cikl jabıladı hám qayta basланады — sonıń ushın "aylana" dep ataladı.
+      </p>
+      <div class="stages">
+        <div class="stage"><div class="tag">P</div><div><h3>Joybarlaw (Plan)</h3><p>Maqset, kórsetkish hám processlerdi anıqlaw; problemanı sxema arqalı sáwlelendiriw.</p></div></div>
+        <div class="stage"><div class="tag">D</div><div><h3>Orınlaw (Do)</h3><p>Joybardı kishi kólemde sınaq túrinde iske asırıw, maǵlıwmat jıynaw.</p></div></div>
+        <div class="stage"><div class="tag">C</div><div><h3>Tekserw (Check)</h3><p>Nátiyjelerdi joybarlanǵan kórsetkishler menen salıstırıw, awtqıwlardı tabıw.</p></div></div>
+        <div class="stage"><div class="tag">A</div><div><h3>Hareket etiw (Act)</h3><p>Sebeplerdi analiz qılıp, standartlastırıw hám keyingi aylanaǵa tiykar jaratıw.</p></div></div>
+      </div>
+    </div>
+    <div class="diagram-box reveal">
+      <div class="tag">SXEMA 01 — PDCA-CYCLE</div>
+      <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrowP" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L7,3 L0,6 Z" fill="var(--cyan)"/>
+          </marker>
+        </defs>
+        <!-- grid dots -->
+        <g opacity="0.25">
+          <line x1="210" y1="10" x2="210" y2="410" class="dimline"/>
+          <line x1="10" y1="210" x2="410" y2="210" class="dimline"/>
+        </g>
+        <!-- outer ring -->
+        <circle cx="210" cy="210" r="160" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+        <!-- four arcs -->
+        <path d="M210,50 A160,160 0 0 1 370,210" fill="none" stroke="var(--amber)" stroke-width="3" marker-end="url(#arrowP)"/>
+        <path d="M370,210 A160,160 0 0 1 210,370" fill="none" stroke="var(--cyan)" stroke-width="3" marker-end="url(#arrowP)"/>
+        <path d="M210,370 A160,160 0 0 1 50,210" fill="none" stroke="var(--ink-dim)" stroke-width="3" marker-end="url(#arrowP)"/>
+        <path d="M50,210 A160,160 0 0 1 210,50" fill="none" stroke="#3f6c8c" stroke-width="3" marker-end="url(#arrowP)"/>
+        <!-- center -->
+        <circle cx="210" cy="210" r="58" fill="var(--bg)" stroke="var(--cyan)" stroke-width="1"/>
+        <text x="210" y="204" text-anchor="middle" class="svglabel-strong" font-size="22" fill="var(--ink)">PDCA</text>
+        <text x="210" y="224" text-anchor="middle" class="svglabel" font-size="10">ÚZLIKSIZ AYLANA</text>
+        <!-- labels -->
+        <text x="290" y="118" text-anchor="middle" class="svglabel-strong" font-size="20" fill="var(--amber)">P</text>
+        <text x="290" y="138" text-anchor="middle" class="svglabel" font-size="10">PLAN</text>
+
+        <text x="302" y="300" text-anchor="middle" class="svglabel-strong" font-size="20" fill="var(--cyan)">D</text>
+        <text x="302" y="320" text-anchor="middle" class="svglabel" font-size="10">DO</text>
+
+        <text x="120" y="320" text-anchor="middle" class="svglabel-strong" font-size="20" fill="var(--ink-dim)">C</text>
+        <text x="120" y="340" text-anchor="middle" class="svglabel" font-size="10">CHECK</text>
+
+        <text x="118" y="118" text-anchor="middle" class="svglabel-strong" font-size="20" fill="#5a93bd">A</text>
+        <text x="118" y="138" text-anchor="middle" class="svglabel" font-size="10">ACT</text>
+
+        <!-- corner dims -->
+        <text x="20" y="30" class="svglabel" font-size="10">R = 160 px</text>
+        <text x="20" y="400" class="svglabel" font-size="10">04 BASQÍSH / 1 CIKL</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- TQM -->
+<section id="sec-tqm" class="reverse">
+  <div class="eyebrow">Model 02 — qurılımlıq sistema</div>
+  <div class="grid-2">
+    <div class="diagram-box reveal">
+      <div class="tag">SXEMA 02 — TQM-STACK</div>
+      <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+        <!-- 5 stacked layers, widening downward -->
+        <!-- layer 5 top: leadership -->
+        <g>
+          <rect x="150" y="30" width="120" height="48" fill="var(--panel)" stroke="var(--amber)" stroke-width="1.4"/>
+          <text x="210" y="50" text-anchor="middle" class="svglabel-strong" font-size="12" fill="var(--ink)">BASSHILIQ</text>
+          <text x="210" y="66" text-anchor="middle" class="svglabel" font-size="9">05 — LEADERSHIP</text>
+        </g>
+        <!-- connector -->
+        <line x1="210" y1="78" x2="210" y2="94" class="dimline"/>
+        <!-- layer 4 -->
+        <g>
+          <rect x="110" y="94" width="200" height="48" fill="var(--panel)" stroke="var(--line)" stroke-width="1.2"/>
+          <text x="210" y="114" text-anchor="middle" class="svglabel-strong" font-size="12" fill="var(--ink)">ÚZLIKSIZ JAQSÍLAW</text>
+          <text x="210" y="130" text-anchor="middle" class="svglabel" font-size="9">04 — CONTINUOUS IMPROVEMENT</text>
+        </g>
+        <line x1="210" y1="142" x2="210" y2="158" class="dimline"/>
+        <!-- layer 3 -->
+        <g>
+          <rect x="75" y="158" width="270" height="48" fill="var(--panel)" stroke="var(--line)" stroke-width="1.2"/>
+          <text x="210" y="178" text-anchor="middle" class="svglabel-strong" font-size="12" fill="var(--ink)">XÍZMETKERLERDIŃ QATNASÍWÍ</text>
+          <text x="210" y="194" text-anchor="middle" class="svglabel" font-size="9">03 — PEOPLE INVOLVEMENT</text>
+        </g>
+        <line x1="210" y1="206" x2="210" y2="222" class="dimline"/>
+        <!-- layer 2 -->
+        <g>
+          <rect x="40" y="222" width="340" height="48" fill="var(--panel)" stroke="var(--line)" stroke-width="1.2"/>
+          <text x="210" y="242" text-anchor="middle" class="svglabel-strong" font-size="12" fill="var(--ink)">PROCESSKE BAǴDARLANǴAN JANTASÍW</text>
+          <text x="210" y="258" text-anchor="middle" class="svglabel" font-size="9">02 — PROCESS APPROACH</text>
+        </g>
+        <line x1="210" y1="270" x2="210" y2="286" class="dimline"/>
+        <!-- layer 1 base -->
+        <g>
+          <rect x="20" y="286" width="380" height="56" fill="var(--bg)" stroke="var(--cyan)" stroke-width="1.6"/>
+          <text x="210" y="310" text-anchor="middle" class="svglabel-strong" font-size="13" fill="var(--cyan)">TUTÍNÍWSHÍ BAǴDARÍ</text>
+          <text x="210" y="328" text-anchor="middle" class="svglabel" font-size="9">01 — CUSTOMER FOCUS / TIYKAR</text>
+        </g>
+        <!-- base dimension -->
+        <line x1="20" y1="358" x2="400" y2="358" class="dimline"/>
+        <line x1="20" y1="350" x2="20" y2="366" class="dimline"/>
+        <line x1="400" y1="350" x2="400" y2="366" class="dimline"/>
+        <text x="210" y="378" text-anchor="middle" class="svglabel" font-size="10">TIYKAR — BARLÍQ QURÍLÍMNÍ KÓTEREDI</text>
+        <text x="20" y="400" class="svglabel" font-size="10">05 QATLAM / 1 PIRAMIDA</text>
+      </svg>
+    </div>
+    <div class="reveal">
+      <h2>TQM — Tolıq Sapa Basqarıw</h2>
+      <p class="lede">
+        Total Quality Management — sapanı bir bólimniń emes, al pútkil shólkemniń
+        — barlıq qatlamınıń waziypası dep esaplaytın filosofiya. Qurılım piramida
+        sıyaqlı: tóменги qatlam ne qadar berik bolsa, joqarıdaǵı qatlamlar sonша turaqlı.
+      </p>
+      <div class="stages">
+        <div class="stage"><div class="tag">01</div><div><h3>Tutınıwshı baǵdarı</h3><p>Barlıq qararlar tutınıwshınıń talabınan baslanadı — bul piramidanıń tiykarı.</p></div></div>
+        <div class="stage"><div class="tag">02</div><div><h3>Process jantasıwı</h3><p>Nátiyje emes, al nátiyjege алип кelетин процессtiñ ózi basqarıladı.</p></div></div>
+        <div class="stage"><div class="tag">03</div><div><h3>Xızmetkerlerdiń qatnasıwı</h3><p>Hár bir xızmetker sapa ushın juwapker — joqardan tómenge buyrıq emes.</p></div></div>
+        <div class="stage"><div class="tag">04</div><div><h3>Úzliksiz jaqsılaw</h3><p>PDCA aylanısı arqalı kishi-kishi ózgerisler dawamlı túrde еngiziledi.</p></div></div>
+        <div class="stage"><div class="tag">05</div><div><h3>Basshılıq miynásibeti</h3><p>Joqarǵı basшılıq baǵdarın belgileydi hám resurslardı bóledi — piramidanıń ushı.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ISO 9001 -->
+<section id="sec-iso">
+  <div class="eyebrow">Model 03 — standartlastırılǵan process</div>
+  <div class="grid-2">
+    <div class="reveal">
+      <h2>ISO 9001 — Process Jantasıwı</h2>
+      <p class="lede">
+        Xalıqaralıq standart sapa basqarıw sistemasın "kiris → process → shıǵıs"
+        sxemasında qурады, al hár bir process ishinde PDCA aylanısı islep turadı.
+        Bul model — barlıq tarawlar ushın ulıwma "shártname" xızметin atqaradı.
+      </p>
+      <div class="stages">
+        <div class="stage"><div class="tag">IN</div><div><h3>Kirisler (Inputs)</h3><p>Tutınıwshı talapları, normativ-huqıqıy aktler, resurslar.</p></div></div>
+        <div class="stage"><div class="tag">PR</div><div><h3>Process (PDCA)</h3><p>Joybarlaw → orınlaw → tekserw → hareket — process ishinde kishi cikl.</p></div></div>
+        <div class="stage"><div class="tag">OUT</div><div><h3>Shıǵıslar (Outputs)</h3><p>Tayar ónim/xızmet hám tutınıwshı qanaatlanıwı haqqındaǵı maǵlıwmat.</p></div></div>
+        <div class="stage"><div class="tag">FB</div><div><h3>Keri baylanıs</h3><p>Ólshew hám analiz nátiyjeleri qайтадан "kiris" sıpatında processке кiredi.</p></div></div>
+      </div>
+    </div>
+    <div class="diagram-box reveal">
+      <div class="tag">SXEMA 03 — ISO-9001-LOOP</div>
+      <svg viewBox="0 0 420 420" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrowI" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L7,3 L0,6 Z" fill="var(--cyan)"/>
+          </marker>
+        </defs>
+        <!-- INPUT box -->
+        <rect x="20" y="170" width="80" height="70" fill="var(--panel)" stroke="var(--line)" stroke-width="1.2"/>
+        <text x="60" y="200" text-anchor="middle" class="svglabel-strong" font-size="12" fill="var(--ink)">KIRIS</text>
+        <text x="60" y="216" text-anchor="middle" class="svglabel" font-size="9">INPUT</text>
+
+        <!-- arrow to process -->
+        <line x1="100" y1="205" x2="148" y2="205" class="svgcyan" stroke-width="2" marker-end="url(#arrowI)"/>
+
+        <!-- PROCESS big box with PDCA -->
+        <rect x="150" y="90" width="180" height="230" fill="var(--bg)" stroke="var(--amber)" stroke-width="1.6"/>
+        <text x="240" y="116" text-anchor="middle" class="svglabel-strong" font-size="13" fill="var(--amber)">PROCESS</text>
+        <text x="240" y="132" text-anchor="middle" class="svglabel" font-size="9">SAPA BASQARIW SISTEMASÍ</text>
+
+        <!-- small PDCA cycle inside -->
+        <circle cx="240" cy="220" r="62" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="2 4"/>
+        <path d="M240,158 A62,62 0 0 1 302,220" fill="none" stroke="var(--cyan)" stroke-width="2.5"/>
+        <path d="M302,220 A62,62 0 0 1 240,282" fill="none" stroke="var(--ink-dim)" stroke-width="2.5"/>
+        <path d="M240,282 A62,62 0 0 1 178,220" fill="none" stroke="#3f6c8c" stroke-width="2.5"/>
+        <path d="M178,220 A62,62 0 0 1 240,158" fill="none" stroke="var(--amber)" stroke-width="2.5"/>
+        <text x="240" y="180" text-anchor="middle" class="svglabel" font-size="10" fill="var(--cyan)">D</text>
+        <text x="240" y="265" text-anchor="middle" class="svglabel" font-size="10" fill="var(--ink-dim)">C</text>
+        <text x="195" y="225" text-anchor="middle" class="svglabel" font-size="10" fill="var(--amber)">P</text>
+        <text x="287" y="225" text-anchor="middle" class="svglabel" font-size="10" fill="#5a93bd">A</text>
+
+        <text x="240" y="305" text-anchor="middle" class="svglabel" font-size="9">RESURSLAR + ÓLSHEW + ANALIZ</text>
+
+        <!-- arrow to output -->
+        <line x1="330" y1="205" x2="378" y2="205" class="svgcyan" stroke-width="2" marker-end="url(#arrowI)"/>
+
+        <!-- OUTPUT box -->
+        <rect x="320" y="170" width="80" height="70" fill="var(--panel)" stroke="var(--line)" stroke-width="1.2"/>
+        <text x="360" y="200" text-anchor="middle" class="svglabel-strong" font-size="12" fill="var(--ink)">SHÍǴÍS</text>
+        <text x="360" y="216" text-anchor="middle" class="svglabel" font-size="9">OUTPUT</text>
+
+        <!-- feedback loop -->
+        <path d="M360,242 L360,370 L60,370 L60,242" fill="none" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arrowI)"/>
+        <text x="210" y="390" text-anchor="middle" class="svglabel" font-size="10">KERI BAYLANIS — TUTINIWSHI QANAATLANIWI</text>
+
+        <text x="20" y="30" class="svglabel" font-size="10">PDCA — PROCESS ISHINDE</text>
+        <text x="20" y="400" class="svglabel" font-size="10">04 BLOK / 1 KONTUR</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- DMAIC -->
+<section id="sec-dmaic" class="reverse">
+  <div class="eyebrow">Model 04 — sanlıq metodologiya</div>
+  <div class="grid-2">
+    <div class="diagram-box reveal">
+      <div class="tag">SXEMA 04 — DMAIC-FLOW</div>
+      <svg viewBox="0 0 420 320" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="arrowD" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L7,3 L0,6 Z" fill="var(--amber)"/>
+          </marker>
+        </defs>
+        <!-- 5 chevrons in a row -->
+        <!-- D -->
+        <path d="M10,40 H66 L86,90 L66,140 H10 L30,90 Z" fill="var(--panel)" stroke="var(--cyan)" stroke-width="1.4"/>
+        <text x="46" y="84" text-anchor="middle" class="svglabel-strong" font-size="20" fill="var(--cyan)">D</text>
+        <text x="46" y="102" text-anchor="middle" class="svglabel" font-size="9">DEFINE</text>
+
+        <line x1="90" y1="90" x2="106" y2="90" stroke="var(--amber)" stroke-width="2" marker-end="url(#arrowD)"/>
+
+        <!-- M -->
+        <path d="M110,40 H166 L186,90 L166,140 H110 L130,90 Z" fill="var(--panel)" stroke="var(--line)" stroke-width="1.2"/>
+        <text x="146" y="84" text-anchor="middle" class="svglabel-strong" font-size="20" fill="var(--ink)">M</text>
+        <text x="146" y="102" text-anchor="middle" class="svglabel" font-size="9">MEASURE</text>
+
+        <line x1="190" y1="90" x2="206" y2="90" stroke="var(--amber)" stroke-width="2" marker-end="url(#arrowD)"/>
+
+        <!-- A -->
+        <path d="M210,40 H266 L286,90 L266,140 H210 L230,90 Z" fill="var(--panel)" stroke="var(--line)" stroke-width="1.2"/>
+        <text x="246" y="84" text-anchor="middle" class="svglabel-strong" font-size="20" fill="var(--ink)">A</text>
+        <text x="246" y="102" text-anchor="middle" class="svglabel" font-size="9">ANALYZE</text>
+
+        <line x1="290" y1="90" x2="306" y2="90" stroke="var(--amber)" stroke-width="2" marker-end="url(#arrowD)"/>
+
+        <!-- I -->
+        <path d="M310,40 H366 L386,90 L366,140 H310 L330,90 Z" fill="var(--panel)" stroke="var(--line)" stroke-width="1.2"/>
+        <text x="346" y="84" text-anchor="middle" class="svglabel-strong" font-size="20" fill="var(--ink)">I</text>
+        <text x="346" y="102" text-anchor="middle" class="svglabel" font-size="9">IMPROVE</text>
+
+        <!-- wrap to C below -->
+        <line x1="346" y1="140" x2="346" y2="170" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <line x1="346" y1="170" x2="46" y2="170" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <line x1="46" y1="170" x2="46" y2="196" stroke="var(--line)" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#arrowD)"/>
+
+        <!-- C -->
+        <path d="M10,200 H66 L86,250 L66,300 H10 L30,250 Z" fill="var(--bg)" stroke="var(--amber)" stroke-width="1.6"/>
+        <text x="46" y="244" text-anchor="middle" class="svglabel-strong" font-size="20" fill="var(--amber)">C</text>
+        <text x="46" y="262" text-anchor="middle" class="svglabel" font-size="9">CONTROL</text>
+
+        <text x="106" y="250" class="svglabel" font-size="10">BAQLAW — BAQIYLANǴAN ÓZGERISTI TURAQLASTIRIW HÁM</text>
+        <text x="106" y="266" class="svglabel" font-size="10">KEYINGI "ANIQLAW" BASQÍSHÍNA TIYKAR JARATIW</text>
+
+        <text x="10" y="20" class="svglabel" font-size="10">SIZIQLI BASQISH + 1 QAYTA BAYLANIS</text>
+      </svg>
+    </div>
+    <div class="reveal">
+      <h2>Six Sigma — DMAIC</h2>
+      <p class="lede">
+        Six Sigma — qátelikler sanın statistikalıq ólshemler menen minimumǵa
+        keltiriwge baǵdarlanǵan metodologiya. DMAIC — onıń tiykarǵı toolkit:
+        besh sıziqlı basqıshtan ibarat, biraq aqırǵı basqısh dizimdi qaytadan
+        ashıwǵa múmkinshilik beredi.
+      </p>
+      <div class="stages">
+        <div class="stage"><div class="tag">D</div><div><h3>Anıqlaw (Define)</h3><p>Problema, maqset hám tutınıwshı talapların anıq sxema retinde belgilew.</p></div></div>
+        <div class="stage"><div class="tag">M</div><div><h3>Ólshew (Measure)</h3><p>Házirgi process kórsetkishlerin sanlı túrde jıynaw — bazaviy maǵlıwmat.</p></div></div>
+        <div class="stage"><div class="tag">A</div><div><h3>Analiz etiw (Analyze)</h3><p>Awtqıwlardıń tiykarǵı sebeplerin statistikalıq metodlar menen anıqlaw.</p></div></div>
+        <div class="stage"><div class="tag">I</div><div><h3>Jaqsılaw (Improve)</h3><p>Sınaq sheshimlerin islep shıǵıw hám eksperiment arqalı tekseriw.</p></div></div>
+        <div class="stage"><div class="tag">C</div><div><h3>Baqlaw (Control)</h3><p>Jetiskenlikti standartlastırıw, monitoring sistemasın ornatıw.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPARE -->
+<section id="sec-compare" class="compare">
+  <div class="eyebrow">Qosımsha sxema — 05/05 — qorıtındı</div>
+  <h2>Modellerdi Salıstırıw</h2>
+  <p class="lede">
+    Tórt model bir-birin biykarlamaydı — kópshilik shólkemler PDCA-nı
+    "qozǧaltqısh" sıpatında, TQM-di filosofiya, ISO 9001-di standart hám
+    Six Sigma-nı tochnaq quralı sıpatında birgelikте qollanadı.
+  </p>
+  <div class="reveal">
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Tiykarǵı maqset</th>
+          <th>Qurılım túri</th>
+          <th>Eń jaqsı qollanılatın orın</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="model">PDCA</td>
+          <td>Úzliksiz, kishi qadamlı jaqsılaw</td>
+          <td>Aylanbalı (cikl)</td>
+          <td>Hár qıylı dárejedegi kishi ózgerisler, kúndelik basqarıw</td>
+        </tr>
+        <tr>
+          <td class="model">TQM</td>
+          <td>Pútkil shólkemdi sapaǵa baǵdarlaw</td>
+          <td>Qatlamlı (piramida)</td>
+          <td>Korporativ mádeniyat hám uzaq múddetli strategiya</td>
+        </tr>
+        <tr>
+          <td class="model">ISO 9001</td>
+          <td>Standartlastırılǵan SBS qурıw</td>
+          <td>Process-kiris-shıǵıs konturı</td>
+          <td>Sertifikatsiya, xalıqaralıq talaplarǵa sáykeslik</td>
+        </tr>
+        <tr>
+          <td class="model">Six Sigma (DMAIC)</td>
+          <td>Qátelikler sanın sanlı qısqartıw</td>
+          <td>Sıziqlı + keri baylanıs</td>
+          <td>Anıq ólshenetin texnologiyalıq processler</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="foot-meta">
+    <div>SAPA BASQARIW MODELLERI — TEXNIKALIQ SXEMA</div>
+    <div class="amber">04 MODEL · 05 BÓLIM · 1 SXEMA-SERIYA</div>
+    <div>QARAQALPAQ TILINDE TAYARLANǴAN</div>
+  </div>
+</section>
+
+<script>
+// scroll progress / active section
+const sections = document.querySelectorAll('section[id]');
+const navNodes = document.querySelectorAll('.progress-rail .node');
+const map = {};
+navNodes.forEach(n => map[n.getAttribute('href').slice(1)] = n);
+
+function onScroll(){
+  let current = sections[0].id;
+  sections.forEach(sec => {
+    const rect = sec.getBoundingClientRect();
+    if(rect.top <= window.innerHeight*0.4){ current = sec.id; }
+  });
+  navNodes.forEach(n => n.classList.remove('active'));
+  if(map[current]) map[current].classList.add('active');
+}
+window.addEventListener('scroll', onScroll);
+onScroll();
+
+// reveal on scroll
+const reveals = document.querySelectorAll('.reveal');
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); } });
+}, {threshold:0.15});
+reveals.forEach(r => io.observe(r));
+</script>
+
+</body>
+</html>
